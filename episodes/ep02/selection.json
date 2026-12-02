@@ -1,0 +1,389 @@
+{
+  "project": "project-ep02.json",
+  "time": 0,
+  "scene": "scenes/01-ep02-full.html",
+  "sceneIndex": 1,
+  "sceneTime": 0,
+  "frame": 0,
+  "transition": null,
+  "audio": null,
+  "range": null,
+  "marks": [
+    {
+      "note": "coba buat animasi text nya jangan langsung 1 line gitu, better muncul kata per kata, dimana tiap line hanya muncul 1-3 kata supaya gak nabrak safe zone kanan dan kiri",
+      "id": "143ffbe2-6ba1-45c7-9672-e4b878d86f0f",
+      "n": 1,
+      "time": 0.713,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 0.713,
+      "frame": 17,
+      "transition": null,
+      "box": {
+        "x": 48,
+        "y": 1246,
+        "w": 977,
+        "h": 248
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/1.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "kenapa banyak banget permukaan yang menghilang hilang gini?",
+      "id": "23d20869-2616-440f-9261-8a0d5f3d905b",
+      "n": 2,
+      "time": 3.586,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.586,
+      "frame": 86,
+      "transition": null,
+      "box": {
+        "x": 103,
+        "y": 770,
+        "w": 594,
+        "h": 270
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/2.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "kenapa muka nya jadi beda? gak seperti di eps 1?",
+      "id": "8d750057-58f8-44c2-8f3a-490b5d6166b8",
+      "n": 3,
+      "time": 3.134,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.134,
+      "frame": 75,
+      "transition": null,
+      "box": {
+        "x": 459,
+        "y": 426,
+        "w": 351,
+        "h": 269
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/3.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "",
+      "id": "7a42106e-116c-4f6b-871b-fd60320edf87",
+      "n": 4,
+      "time": 3.476,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.476,
+      "frame": 83,
+      "transition": null,
+      "box": null,
+      "point": {
+        "x": 1009,
+        "y": 1396
+      },
+      "range": null,
+      "image": "selection/4.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "disini lu ngomong \"until you realize..\" \nkeknya semua transkrip gak lengkap sesuai dengan script nya deh",
+      "id": "4419d3ca-a616-427a-a024-b8e6d64bbef7",
+      "n": 5,
+      "time": 8.265,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 8.265,
+      "frame": 198,
+      "transition": null,
+      "box": {
+        "x": 260,
+        "y": 1299,
+        "w": 571,
+        "h": 169
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/5.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": " yang hijau ini apa ya kok jatuh terus dari awal?",
+      "id": "9ab058d9-2622-4be5-9ca5-14205fe051ab",
+      "n": 6,
+      "time": 36.593,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 36.593,
+      "frame": 878,
+      "transition": null,
+      "box": {
+        "x": 272,
+        "y": 332,
+        "w": 476,
+        "h": 1013
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/6.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "harusnya dari lubang nya kecil lalu terus mendalam, lalu bagian hijau di bawah lubang itu aneh, remove aja",
+      "id": "be761afa-cf9c-459e-b52e-f434095882f1",
+      "n": 7,
+      "time": 3.691,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.691,
+      "frame": 88,
+      "transition": null,
+      "box": {
+        "x": 84,
+        "y": 702,
+        "w": 829,
+        "h": 880
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/7.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "limpahan tanah yang tergali jangan menumpuk di kaki dong, aneh banget, better gak usah ada aja limpahan tanah yang terambil, cukup fokus ke lubang yang terus mendalam",
+      "id": "58200044-1812-45c3-b841-fcd6c8b06fd4",
+      "n": 8,
+      "time": 5.81,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 5.81,
+      "frame": 139,
+      "transition": null,
+      "box": {
+        "x": 349,
+        "y": 570,
+        "w": 731,
+        "h": 841
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/8.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "bagian hijau ini juga aneh, remove",
+      "id": "4c9a617c-3e80-4d3e-81e2-6b37046097b6",
+      "n": 9,
+      "time": 6.079,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 6.079,
+      "frame": 145,
+      "transition": null,
+      "box": {
+        "x": 52,
+        "y": 1210,
+        "w": 788,
+        "h": 637
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/9.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "pas ngomong \"easy right?\" ini gak cocok scene nya, tiba tiba udah ada septic tank, harusnya ada scene lain yang memperlihatkan hasil lubang nya dan maskot loncat bahagia, meskipun hanya sebentar",
+      "id": "815af6dc-b1dc-4b31-acf9-4a3ae1f370c1",
+      "n": 10,
+      "time": 7.045,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 7.045,
+      "frame": 169,
+      "transition": null,
+      "box": {
+        "x": 3,
+        "y": 149,
+        "w": 1077,
+        "h": 1478
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/10.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "scene ini muncul saat lu ngomong \"shalow water...\"",
+      "id": "011c4dca-f522-4951-94b1-2a13ca7cacb0",
+      "n": 11,
+      "time": 8.606,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 8.606,
+      "frame": 206,
+      "transition": null,
+      "box": {
+        "x": 0,
+        "y": 170,
+        "w": 1080,
+        "h": 1601
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/11.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "air hijau ini remove, malah mengganggu",
+      "id": "62fa0e7c-b174-4493-864e-9f55c1e6c108",
+      "n": 12,
+      "time": 9.14,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 9.14,
+      "frame": 219,
+      "transition": null,
+      "box": {
+        "x": 556,
+        "y": 740,
+        "w": 416,
+        "h": 507
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/12.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "kalo ada aliran, harus nya mengalir melalui pipa atau saluran yang hitam ini, kenapa alirannya malah keluar saluran?",
+      "id": "813cc452-b282-425f-98ec-536d424f1ffa",
+      "n": 13,
+      "time": 9.604,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 9.604,
+      "frame": 230,
+      "transition": null,
+      "box": {
+        "x": 261,
+        "y": 1013,
+        "w": 411,
+        "h": 191
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/13.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "sepanjang alirannya masuk ke dalam lubang, perlahan harusnya isi dari septic tank berkurang, lalu di lubang air dari septic tank nya mulai meninggi, tapi ini perlahan aja naik turun nya karena gak secepat itu aktualnnya",
+      "id": "6c0a6bfb-89b9-4e77-a4cf-62a215cf67ec",
+      "n": 14,
+      "time": 12.443,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 12.443,
+      "frame": 298,
+      "transition": null,
+      "box": {
+        "x": 0,
+        "y": 588,
+        "w": 1067,
+        "h": 877
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/14.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "air hijau ini jangan langsung jatuh, mulainya saat lu ngomong \"and dirty surface water..\"",
+      "id": "3896c9ec-b61f-4cab-8d3e-0380c0d2bd32",
+      "n": 15,
+      "time": 31.231,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 31.231,
+      "frame": 749,
+      "transition": null,
+      "box": {
+        "x": 407,
+        "y": 19,
+        "w": 273,
+        "h": 888
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/15.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "harusnya ini belahan pipa nya terlihat, di tengah nya jangan terlihat tanah, malah aneh",
+      "id": "939bc441-b57f-49fa-b93b-18d081dafe17",
+      "n": 16,
+      "time": 38.737,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 38.737,
+      "frame": 929,
+      "transition": null,
+      "box": {
+        "x": 281,
+        "y": 21,
+        "w": 433,
+        "h": 1221
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/16.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "part ini juga gak usah terlalu detail, audience jadi bingung itu apa",
+      "id": "0b89e405-6c83-47f5-9d42-7b2e196b37eb",
+      "n": 17,
+      "time": 38.737,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 38.737,
+      "frame": 929,
+      "transition": null,
+      "box": {
+        "x": 424,
+        "y": 1678,
+        "w": 250,
+        "h": 219
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/17.png",
+      "project": "project-ep02.json"
+    },
+    {
+      "note": "ini muncul saat lu bilang \"and leave a slotted..\"",
+      "id": "10722303-9582-4927-8f73-d7a6179923ed",
+      "n": 18,
+      "time": 43.584,
+      "scene": "scenes/01-ep02-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 43.584,
+      "frame": 1046,
+      "transition": null,
+      "box": {
+        "x": 392,
+        "y": 952,
+        "w": 252,
+        "h": 461
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/18.png",
+      "project": "project-ep02.json"
+    }
+  ]
+}

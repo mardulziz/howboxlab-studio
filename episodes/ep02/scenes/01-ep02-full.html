@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HOWBOXLAB Ep 02 — Drilling 300ft Through Solid Bedrock</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #EFEAE1; display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; }
+</style></head><body><canvas id="c"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 24, N = 1440;
+const TOTAL = N / FPS; // 60.0s
+const SHOW_CAPTIONS = true;
+const q = new URLSearchParams(location.search);
+const S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c');
+cv.width = Math.round(W * S);
+cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = k => 1 - (1 - clamp(k)) ** 3;
+const easeBack = k => { k = clamp(k) - 1; return 1 + k * k * (2.6 * k + 1.6); };
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+let TRACKS = null;
+const tracksReady = fetch('../assets/tracking_ep02.json').then(r => r.json()).then(d => { TRACKS = d; return d; });
+
+const cache = new Map();
+function getFrame(k) {
+  k = Math.max(0, Math.min(N - 1, k));
+  if (!cache.has(k)) {
+    const img = new Image();
+    img.src = `../assets/frames_ep02/${String(k + 1).padStart(4, '0')}.png`;
+    cache.set(k, img.decode().then(() => img).catch(() => img));
+    if (cache.size > 18) cache.delete(cache.keys().next().value);
+  }
+  return cache.get(k);
+}
+
+// 100% 3D-camera-tracked callouts (anchor [tx, ty] computed via Blender world_to_camera_view per frame!)
+const CALLOUTS = [
+  { key: 'septic',       t0:  8.80, t1: 14.50, dx:  40, dy: -220, label: "NEIGHBOR'S SEPTIC",     dot: '#D93829', pop: true },
+  { key: 'bedrock',      t0: 18.05, t1: 20.95, dx:   0, dy: -230, label: 'SOLID GRANITE BEDROCK!', dot: '#D93829', pop: true },
+  { key: 'rig',          t0: 21.30, t1: 23.75, dx: -30, dy: -240, label: 'ROTARY DRILL RIG',       dot: '#0E93A4' },
+  { key: 'tricone',      t0: 24.10, t1: 29.00, dx:-180, dy: -110, label: 'TRI-CONE BIT · 300 FT',  dot: '#CC7E00' },
+  { key: 'collapse',     t0: 32.40, t1: 36.75, dx:-150, dy: -160, label: 'LOOSE WALL COLLAPSE!',   dot: '#D93829', pop: true },
+  { key: 'grout',        t0: 39.20, t1: 41.70, dx:-175, dy: -130, label: 'CEMENT GROUT SEAL',      dot: '#CC7E00' },
+  { key: 'screen',       t0: 41.95, t1: 43.55, dx: 165, dy: -120, label: 'SLOTTED SCREEN',         dot: '#0E93A4' },
+  { key: 'surf_pump',    t0: 44.40, t1: 47.40, dx: -20, dy: -200, label: 'SURFACE PUMP STALLS!',   dot: '#D93829', pop: true },
+  { key: 'limit_25ft',   t0: 46.10, t1: 49.25, dx: 155, dy:  -95, label: 'PHYSICS LIMIT: ~25 FT',  dot: '#D93829', pop: true },
+  { key: 'sub_pump',     t0: 50.00, t1: 54.65, dx:-170, dy: -130, label: 'SUBMERSIBLE PUMP',       dot: '#0E93A4' },
+  { key: 'stone_filter', t0: 56.10, t1: 59.75, dx:-150, dy: -120, label: '300 FT STONE FILTER',    dot: '#4B8B29' },
+];
+
+const ACCENT_RGB = {
+  teal:  [14, 147, 164],
+  coral: [217, 56, 41],
+  amber: [204, 126, 0],
+  green: [75, 139, 41],
+};
+
+// Kinetic Captions: 1-3 words per chunk, word-by-word staggered pop-in animation!
+// Compact pill centered safely inside 4-sided safe margins (250px+ left/right, bottom 25% clean).
+const CAPTIONS = [
+  { t0:  0.00, t1:  0.84, words: ["Suppose", "you", "want"], accents: {} },
+  { t0:  0.84, t1:  1.76, words: ["free,", "crystal-clear"], accents: {"crystal-clear": "teal"} },
+  { t0:  1.76, t1:  2.31, words: ["well", "water"], accents: {"well": "teal", "water": "teal"} },
+  { t0:  2.31, t1:  3.19, words: ["in", "your", "backyard."], accents: {} },
+  { t0:  3.38, t1:  4.02, words: ["So", "you", "grab"], accents: {} },
+  { t0:  4.02, t1:  4.54, words: ["a", "shovel,"], accents: {"shovel,": "amber"} },
+  { t0:  4.54, t1:  5.35, words: ["dig", "twenty", "feet"], accents: {"twenty": "amber"} },
+  { t0:  5.35, t1:  6.08, words: ["down,", "and", "hit"], accents: {} },
+  { t0:  6.08, t1:  6.55, words: ["wet", "mud."], accents: {"mud.": "coral"} },
+  { t0:  6.85, t1:  7.42, words: ["Easy,", "right?"], accents: {"Easy,": "amber", "right?": "amber"} },
+  { t0:  7.72, t1:  8.60, words: ["Until", "you", "realize"], accents: {} },
+  { t0:  8.60, t1:  9.28, words: ["shallow", "water"], accents: {"shallow": "coral", "water": "teal"} },
+  { t0:  9.28, t1: 10.16, words: ["is", "basically", "rain"], accents: {} },
+  { t0: 10.16, t1: 10.71, words: ["mixed", "with"], accents: {} },
+  { t0: 10.71, t1: 11.51, words: ["lawn", "fertilizer,"], accents: {"fertilizer,": "coral"} },
+  { t0: 11.51, t1: 12.14, words: ["road", "runoff,"], accents: {"runoff,": "coral"} },
+  { t0: 12.14, t1: 12.90, words: ["and...", "whatever"], accents: {} },
+  { t0: 12.90, t1: 13.65, words: ["your", "neighbor's"], accents: {} },
+  { t0: 13.65, t1: 14.24, words: ["septic", "tank"], accents: {"septic": "coral", "tank": "coral"} },
+  { t0: 14.24, t1: 14.79, words: ["is", "up", "to."], accents: {} },
+  { t0: 15.09, t1: 15.72, words: ["Okay,", "fine—"], accents: {} },
+  { t0: 15.72, t1: 16.35, words: ["dig", "deeper."], accents: {"deeper.": "amber"} },
+  { t0: 16.35, t1: 17.17, words: ["Past", "the", "clay,"], accents: {} },
+  { t0: 17.17, t1: 17.98, words: ["past", "the", "sand—"], accents: {} },
+  { t0: 17.98, t1: 18.93, words: ["until", "your", "shovel"], accents: {"shovel": "amber"} },
+  { t0: 18.93, t1: 19.92, words: ["hits", "solid", "bedrock"], accents: {"solid": "coral", "bedrock": "coral"} },
+  { t0: 19.92, t1: 20.46, words: ["and", "bends"], accents: {"bends": "amber"} },
+  { t0: 20.46, t1: 20.96, words: ["in", "half."], accents: {} },
+  { t0: 21.26, t1: 22.16, words: ["That's", "why", "drillers"], accents: {} },
+  { t0: 22.16, t1: 22.71, words: ["bring", "in", "a"], accents: {} },
+  { t0: 22.71, t1: 23.26, words: ["rotary", "rig."], accents: {"rotary": "amber", "rig.": "amber"} },
+  { t0: 23.26, t1: 23.66, words: ["A", "steel"], accents: {} },
+  { t0: 23.66, t1: 24.25, words: ["tri-cone", "bit"], accents: {"tri-cone": "amber", "bit": "amber"} },
+  { t0: 24.25, t1: 25.27, words: ["chews", "straight", "through"], accents: {} },
+  { t0: 25.27, t1: 26.13, words: ["three", "hundred", "feet"], accents: {"three": "teal", "hundred": "teal"} },
+  { t0: 26.13, t1: 26.96, words: ["of", "solid", "granite—"], accents: {"solid": "coral", "granite—": "amber"} },
+  { t0: 26.96, t1: 27.70, words: ["blasting", "crushed"], accents: {"crushed": "amber"} },
+  { t0: 27.70, t1: 28.37, words: ["rock", "out", "with"], accents: {} },
+  { t0: 28.37, t1: 29.08, words: ["compressed", "air."], accents: {"compressed": "teal", "air.": "teal"} },
+  { t0: 29.38, t1: 30.26, words: ["You", "finally", "punch"], accents: {} },
+  { t0: 30.26, t1: 30.64, words: ["into", "a"], accents: {} },
+  { t0: 30.64, t1: 31.32, words: ["deep", "aquifer!"], accents: {"deep": "teal", "aquifer!": "teal"} },
+  { t0: 31.32, t1: 31.91, words: ["Problem", "is,"], accents: {"Problem": "coral"} },
+  { t0: 31.91, t1: 32.75, words: ["loose", "dirt", "walls"], accents: {} },
+  { t0: 32.75, t1: 33.13, words: ["up", "top"], accents: {} },
+  { t0: 33.13, t1: 34.14, words: ["immediately", "cave", "in—"], accents: {"cave": "coral", "in—": "coral"} },
+  { t0: 34.14, t1: 34.64, words: ["and", "dirty"], accents: {"dirty": "coral"} },
+  { t0: 34.64, t1: 35.31, words: ["surface", "water"], accents: {"water": "teal"} },
+  { t0: 35.31, t1: 36.03, words: ["leaks", "straight"], accents: {"leaks": "coral"} },
+  { t0: 36.03, t1: 36.83, words: ["down", "the", "shaft."], accents: {} },
+  { t0: 37.13, t1: 37.68, words: ["So", "you", "drop"], accents: {} },
+  { t0: 37.68, t1: 38.34, words: ["a", "sealed", "steel"], accents: {"sealed": "teal"} },
+  { t0: 38.34, t1: 38.85, words: ["casing", "into"], accents: {"casing": "teal"} },
+  { t0: 38.85, t1: 39.40, words: ["the", "bedrock,"], accents: {"bedrock,": "teal"} },
+  { t0: 39.40, t1: 40.17, words: ["pour", "cement", "grout"], accents: {"cement": "amber", "grout": "amber"} },
+  { t0: 40.17, t1: 40.61, words: ["around", "it"], accents: {} },
+  { t0: 40.61, t1: 41.15, words: ["to", "lock", "out"], accents: {} },
+  { t0: 41.15, t1: 41.74, words: ["surface", "junk,"], accents: {} },
+  { t0: 41.74, t1: 42.29, words: ["and", "leave", "a"], accents: {} },
+  { t0: 42.29, t1: 42.91, words: ["slotted", "screen"], accents: {"slotted": "teal", "screen": "teal"} },
+  { t0: 42.91, t1: 43.57, words: ["at", "the", "bottom."], accents: {} },
+  { t0: 43.87, t1: 44.44, words: ["Clean", "water!"], accents: {"Clean": "teal", "water!": "teal"} },
+  { t0: 44.44, t1: 45.16, words: ["Except", "now", "it's"], accents: {} },
+  { t0: 45.16, t1: 45.76, words: ["three", "hundred"], accents: {"three": "teal", "hundred": "teal"} },
+  { t0: 45.76, t1: 46.26, words: ["feet", "down—"], accents: {} },
+  { t0: 46.26, t1: 46.86, words: ["and", "a", "normal"], accents: {} },
+  { t0: 46.86, t1: 47.43, words: ["surface", "pump"], accents: {"pump": "teal"} },
+  { t0: 47.43, t1: 48.34, words: ["physically", "maxes", "out"], accents: {"maxes": "coral"} },
+  { t0: 48.34, t1: 49.25, words: ["at", "twenty-five", "feet."], accents: {"twenty-five": "coral", "feet.": "coral"} },
+  { t0: 49.55, t1: 50.08, words: ["So", "you", "drop"], accents: {} },
+  { t0: 50.08, t1: 50.61, words: ["a", "waterproof"], accents: {} },
+  { t0: 50.61, t1: 51.28, words: ["submersible", "pump"], accents: {"submersible": "teal", "pump": "teal"} },
+  { t0: 51.28, t1: 51.85, words: ["straight", "down"], accents: {} },
+  { t0: 51.85, t1: 52.52, words: ["into", "the", "water—"], accents: {"water—": "teal"} },
+  { t0: 52.52, t1: 53.12, words: ["pushing", "it", "up"], accents: {"pushing": "teal"} },
+  { t0: 53.12, t1: 53.72, words: ["under", "pressure"], accents: {"pressure": "teal"} },
+  { t0: 53.72, t1: 54.18, words: ["instead", "of"], accents: {} },
+  { t0: 54.18, t1: 54.68, words: ["pulling", "it."], accents: {} },
+  { t0: 54.98, t1: 55.46, words: ["Congrats."], accents: {"Congrats.": "green"} },
+  { t0: 55.46, t1: 56.30, words: ["You", "didn't", "just"], accents: {} },
+  { t0: 56.30, t1: 56.96, words: ["dig", "a", "hole—"], accents: {} },
+  { t0: 56.96, t1: 57.67, words: ["you", "tapped", "a"], accents: {} },
+  { t0: 57.67, t1: 58.55, words: ["three-hundred-foot"], accents: {"three-hundred-foot": "teal"} },
+  { t0: 58.55, t1: 59.25, words: ["natural", "stone"], accents: {"stone": "teal"} },
+  { t0: 59.25, t1: 59.65, words: ["filter."], accents: {"filter.": "teal"} },
+];
+
+function drawRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawCallout(c, t, fIdx) {
+  if (t < c.t0 || t > c.t1 || !TRACKS || !TRACKS[c.key]) return;
+  const pt = TRACKS[c.key][Math.min(TRACKS[c.key].length - 1, Math.max(0, fIdx))];
+  if (!pt) return;
+  const ax = clamp(pt[0], 120, W - 120);
+  const ay = clamp(pt[1], 200, 1240);
+  const enter = easeBack(span(t, c.t0, c.t0 + 0.24));
+  const exit = 1 - easeOut(span(t, c.t1 - 0.18, c.t1));
+  const alpha = clamp(Math.min(enter, exit));
+  if (alpha <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '800 26px "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+  const tw = ctx.measureText(c.label).width;
+  const padX = 24, boxW = tw + padX * 2, boxH = 54;
+  const bx = clamp(ax + c.dx, boxW / 2 + 120, W - boxW / 2 - 120);
+  const by = clamp(ay + c.dy, 180, 1220);
+
+  // Leader line
+  ctx.strokeStyle = 'rgba(34,34,34,0.78)';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+
+  // Anchor dot
+  ctx.fillStyle = c.dot;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Pill card
+  ctx.shadowColor = 'rgba(0,0,0,0.16)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  drawRoundRect(bx - boxW / 2, by - boxH / 2, boxW, boxH, 16);
+  ctx.fillStyle = c.pop ? '#D93829' : '#FCFBF8';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = c.pop ? '#B8281B' : 'rgba(180,170,155,0.55)';
+  ctx.stroke();
+
+  ctx.fillStyle = c.pop ? '#FFFFFF' : '#222222';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(c.label, bx, by + 1);
+  ctx.restore();
+}
+
+function drawCaptions(t) {
+  if (!SHOW_CAPTIONS) return;
+  const cap = CAPTIONS.find(c => t >= c.t0 && t < c.t1);
+  if (!cap) return;
+  const dur = Math.max(0.25, cap.t1 - cap.t0);
+  const exit = 1 - easeOut(span(t, cap.t1 - 0.10, cap.t1));
+  if (exit <= 0.01) return;
+
+  // Compact 1-3 word pill strictly inside 4-sided safe margins (max 740px -> 170px+ left/right margin, y <= 1430px)
+  ctx.save();
+  let fontSize = 44;
+  ctx.font = `900 ${fontSize}px "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
+  const spaceW = ctx.measureText(' ').width;
+  let widths = cap.words.map(w => ctx.measureText(w).width);
+  let totalTextW = widths.reduce((a, b) => a + b, 0) + spaceW * (cap.words.length - 1);
+  const maxInnerW = 680;
+  if (totalTextW > maxInnerW) {
+    fontSize = Math.floor(fontSize * (maxInnerW / totalTextW));
+    ctx.font = `900 ${fontSize}px "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
+    widths = cap.words.map(w => ctx.measureText(w).width);
+    totalTextW = widths.reduce((a, b) => a + b, 0) + spaceW * (cap.words.length - 1);
+  }
+  const padX = 36, padY = 22;
+  const boxW = Math.min(760, totalTextW + padX * 2);
+  const boxH = fontSize + padY * 2;
+  const x0 = (W - boxW) / 2;
+  const y0 = 1425 - boxH;
+
+  const pillIn = easeOut(span(t, cap.t0, cap.t0 + 0.10));
+  ctx.globalAlpha = clamp(Math.min(pillIn, exit));
+  ctx.shadowColor = 'rgba(0,0,0,0.11)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
+  drawRoundRect(x0, y0, boxW, boxH, 24);
+  ctx.fillStyle = 'rgba(252, 250, 246, 0.95)';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(210, 202, 190, 0.78)';
+  ctx.stroke();
+
+  // Word-by-word staggered pop-in reveal!
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  let cx = W / 2 - totalTextW / 2;
+  const cy = y0 + boxH / 2 + 1;
+  const step = Math.min(0.18, (dur * 0.55) / Math.max(1, cap.words.length));
+  for (let j = 0; j < cap.words.length; j++) {
+    const w = cap.words[j];
+    const wt0 = cap.t0 + j * step;
+    const wProg = easeBack(span(t, wt0, wt0 + 0.16));
+    const wAlpha = clamp(span(t, wt0, wt0 + 0.08)) * exit;
+    if (wAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = wAlpha;
+      const yOff = (1 - clamp(wProg, 0, 1.15)) * 16;
+      const acc = cap.accents && cap.accents[w];
+      if (acc && ACCENT_RGB[acc]) {
+        const [r, g, b] = ACCENT_RGB[acc];
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+      } else {
+        ctx.fillStyle = '#222222';
+      }
+      ctx.fillText(w, cx, cy + yOff);
+      ctx.restore();
+    }
+    cx += widths[j] + spaceW;
+  }
+  ctx.restore();
+}
+
+window.TOTAL = TOTAL;
+window.renderAt = async function(t) {
+  t = clamp(t, 0, TOTAL - 1e-4);
+  const fIdx = Math.min(N - 1, Math.max(0, Math.floor(t * FPS + 1e-6)));
+  const [img] = await Promise.all([getFrame(fIdx), tracksReady]);
+  getFrame(fIdx + 1);
+  getFrame(fIdx + 2);
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.fillStyle = '#EFEAE1';
+  ctx.fillRect(0, 0, W, H);
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, 0, 0, W, H);
+  }
+  for (const c of CALLOUTS) drawCallout(c, t, fIdx);
+  drawCaptions(t);
+};
+
+window.ready = Promise.all([getFrame(0), tracksReady]).then(() => {
+  if (q.has('t') || window.top !== window) {
+    return window.renderAt(parseFloat(q.get('t') || '0')).then(() => true);
+  }
+  return window.renderAt(0).then(() => true);
+});
+</script></body></html>

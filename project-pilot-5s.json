@@ -1,0 +1,20 @@
+{
+  "fps": 24,
+  "scenes": [
+    "scenes/00-hook-5s.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/vo_pilot1_full.wav",
+      "start": 0,
+      "from": 0,
+      "duration": 5.5,
+      "volume": 1.0
+    },
+    {
+      "file": "audio/sfx_s1.wav",
+      "start": 0,
+      "volume": 0.7
+    }
+  ]
+}

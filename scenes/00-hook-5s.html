@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HOWBOXLAB Pilot #1 — 5.5s Opening Hook</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #EFEAE1; display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; }
+</style></head><body><canvas id="c"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 24, N = 132;
+const TOTAL = N / FPS; // 5.5s
+const SHOW_CAPTIONS = true;
+const q = new URLSearchParams(location.search);
+const S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c');
+cv.width = Math.round(W * S);
+cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = k => 1 - (1 - clamp(k)) ** 3;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+const cache = new Map();
+function getFrame(k) {
+  k = Math.max(0, Math.min(N - 1, k));
+  if (!cache.has(k)) {
+    const img = new Image();
+    img.src = `../assets/frames_s1/${String(k + 1).padStart(4, '0')}.png`;
+    cache.set(k, img.decode().then(() => img).catch(() => img));
+    if (cache.size > 16) cache.delete(cache.keys().next().value);
+  }
+  return cache.get(k);
+}
+
+// Synced minimalist captions matching Rami's exact timing
+const CAPTIONS = [
+  { t0: 0.05, t1: 1.95, lines: ["Suppose you want a backyard pool."] },
+  { t0: 2.00, t1: 3.70, lines: ["So you grab a shovel,", "dig a big rectangular hole,"] },
+  { t0: 3.75, t1: 5.45, lines: ["and fill it with water."] },
+];
+
+function drawBackdrop(g) {
+  const grad = g.createRadialGradient(W * 0.5, H * 0.47, 120, W * 0.5, H * 0.5, H * 0.72);
+  grad.addColorStop(0, '#F7F2E8');
+  grad.addColorStop(0.65, '#EFEAE1');
+  grad.addColorStop(1, '#E4D9C7');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+
+  const sh = g.createRadialGradient(W * 0.50, H * 0.73, 20, W * 0.50, H * 0.73, 350);
+  sh.addColorStop(0, 'rgba(95, 76, 54, 0.16)');
+  sh.addColorStop(1, 'rgba(95, 76, 54, 0)');
+  g.save();
+  g.translate(0, H * 0.73);
+  g.scale(1, 0.30);
+  g.translate(0, -H * 0.73);
+  g.fillStyle = sh;
+  g.fillRect(W * 0.15, H * 0.50, W * 0.70, H * 0.45);
+  g.restore();
+}
+
+function drawCaptions(g, t) {
+  if (!SHOW_CAPTIONS) return;
+  const cap = CAPTIONS.find(c => t >= c.t0 && t <= c.t1);
+  if (!cap) return;
+  const a = easeOut(span(t, cap.t0, cap.t0 + 0.16)) * (1 - easeOut(span(t, cap.t1 - 0.14, cap.t1)));
+  g.save();
+  g.globalAlpha = a;
+  g.font = '600 40px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const y0 = cap.lines.length > 1 ? 1560 : 1585;
+  const bh = cap.lines.length > 1 ? 132 : 84;
+
+  g.fillStyle = 'rgba(247, 242, 232, 0.88)';
+  g.beginPath();
+  g.roundRect(110, y0 - 42, W - 220, bh, 22);
+  g.fill();
+
+  cap.lines.forEach((ln, i) => {
+    g.fillStyle = '#2A2520';
+    g.fillText(ln, W / 2, y0 + i * 52);
+  });
+  g.restore();
+}
+
+window.TOTAL = TOTAL;
+window.EVENTS = [
+  { name: 'dig', t: 2.15 },
+  { name: 'dig', t: 2.85 },
+  { name: 'water', t: 3.55 },
+];
+
+window.renderAt = async function(t) {
+  t = clamp(t, 0, TOTAL - 1e-4);
+  const k = Math.min(N - 1, Math.floor(t * FPS + 1e-6));
+  const img = await getFrame(k);
+  getFrame(k + 1);
+  getFrame(k + 2);
+
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  drawBackdrop(ctx);
+  if (img && img.complete && img.naturalWidth > 0) {
+    const dw = W * 0.92, dh = H * 0.92;
+    ctx.drawImage(img, (W - dw) / 2, 120, dw, dh);
+  }
+  drawCaptions(ctx, t);
+};
+
+window.ready = getFrame(0).then(() => {
+  if (q.has('t') || window.top !== window) {
+    return window.renderAt(parseFloat(q.get('t') || '0')).then(() => true);
+  }
+  requestAnimationFrame(function loop(ms) {
+    window.renderAt((ms / 1000) % TOTAL);
+    requestAnimationFrame(loop);
+  });
+  return true;
+});
+</script></body></html>

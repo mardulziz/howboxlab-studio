@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HOWBOXLAB Pilot #1 — Full 60s</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #EFEAE1; display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; }
+</style></head><body><canvas id="c"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 24, N = 1440;
+const TOTAL = N / FPS; // 60.0s
+const SHOW_CAPTIONS = true;
+const q = new URLSearchParams(location.search);
+const S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c');
+cv.width = Math.round(W * S);
+cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smoothstep = (e0, e1, x) => { const k = clamp((x - e0) / (e1 - e0)); return k * k * (3 - 2 * k); };
+const mix = (a, b, k) => a + (b - a) * k;
+const easeOut = k => 1 - (1 - clamp(k)) ** 3;
+const easeBack = k => { k = clamp(k) - 1; return 1 + k * k * (2.6 * k + 1.6); };
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+function lerpRGB(a, b, k) {
+  return `rgb(${Math.round(mix(a[0], b[0], k))}, ${Math.round(mix(a[1], b[1], k))}, ${Math.round(mix(a[2], b[2], k))})`;
+}
+
+let TRACKS = null;
+const tracksReady = fetch('../assets/tracking_full.json').then(r => r.json()).then(d => { TRACKS = d; return d; });
+
+const cache = new Map();
+function getFrame(k) {
+  k = Math.max(0, Math.min(N - 1, k));
+  if (!cache.has(k)) {
+    const img = new Image();
+    img.src = `../assets/frames_full/${String(k + 1).padStart(4, '0')}.png`;
+    cache.set(k, img.decode().then(() => img).catch(() => img));
+    if (cache.size > 18) cache.delete(cache.keys().next().value);
+  }
+  return cache.get(k);
+}
+
+// 100% 3D-camera-tracked callouts (anchor [tx, ty] computed via Blender world_to_camera_view per frame!)
+const CALLOUTS = [
+  { key: 'ouch',       t0: 21.90, t1: 24.55, dx: 0,    dy: -215, label: 'OUCH! RAW CONCRETE',  dot: '#D93829', pop: true },
+  { key: 'skimmer',    t0: 43.40, t1: 45.55, dx: -25,  dy: -240, label: 'SURFACE SKIMMER',     dot: '#2E6BE6' },
+  { key: 'pump',       t0: 45.75, t1: 47.75, dx: -15,  dy: -245, label: 'PUMP & SAND FILTER',  dot: '#E3A82B' },
+  { key: 'return_jet', t0: 48.00, t1: 52.35, dx: -165, dy: -220, label: 'CLEAN RETURN JETS',   dot: '#2EB8CD' },
+];
+
+// Kinetic Captions: Staggered Word-by-Word Slide-Up Reveal + Keyword Accent
+// Locked directly to measured speech segments in audio/vo_pilot1_full.wav!
+const ACCENT_RGB = {
+  teal:  [14, 147, 164],
+  coral: [217, 56, 41],
+  amber: [204, 126, 0],
+  green: [75, 139, 41],
+};
+const ACCENT_NIGHT_RGB = {
+  teal:  [108, 227, 250],
+  coral: [255, 130, 114],
+  amber: [255, 217, 94],
+  green: [152, 232, 116],
+};
+
+const CAPTIONS = [
+  { t0: 0.05,  t1: 2.00,  lines: ["Suppose you want a backyard pool."],
+    accents: { "backyard": "teal", "pool.": "teal" } },
+  { t0: 2.38,  t1: 3.45,  lines: ["So you grab a shovel,"],
+    accents: { "shovel,": "amber" } },
+  { t0: 3.50,  t1: 6.25,  lines: ["dig a big rectangular hole,", "and fill it with water."],
+    accents: { "dig": "amber", "hole,": "amber", "water.": "teal" } },
+  { t0: 6.75,  t1: 7.95,  lines: ["Easy, right?"],
+    accents: { "Easy,": "amber", "right?": "amber" } },
+  { t0: 8.25,  t1: 9.05,  lines: ["Looks great—"],
+    accents: { "great—": "teal" } },
+  { t0: 9.10,  t1: 13.10, lines: ["until the water soaks straight into the dirt", "and the walls cave in."],
+    accents: { "soaks": "coral", "dirt": "coral", "cave": "coral", "in.": "coral" } },
+  { t0: 13.85, t1: 18.50, lines: ["Okay, fair enough. So you drop in a steel", "rebar cage and spray thick concrete over it."],
+    accents: { "steel": "amber", "rebar": "amber", "cage": "amber", "concrete": "teal" } },
+  { t0: 18.85, t1: 19.90, lines: ["Problem solved?"],
+    accents: { "Problem": "amber", "solved?": "amber" } },
+  { t0: 20.20, t1: 24.45, lines: ["Well, try walking on raw concrete—", "it's basically sandpaper for your feet."],
+    accents: { "raw": "coral", "concrete—": "coral", "sandpaper": "coral", "feet.": "coral" } },
+  { t0: 25.00, t1: 28.65, lines: ["So you coat the whole shell in waterproof", "plaster and smooth tiles."],
+    accents: { "waterproof": "teal", "plaster": "teal", "smooth": "teal", "tiles.": "teal" } },
+  { t0: 29.15, t1: 30.48, lines: ["Fill it back up,"],
+    accents: { "Fill": "teal", "up,": "teal" } },
+  { t0: 30.55, t1: 32.55, lines: ["and boom—crystal clear."],
+    accents: { "boom—crystal": "teal", "clear.": "teal" } },
+  { t0: 32.90, t1: 33.90, lines: ["Except..."],
+    accents: { "Except...": "coral" } },
+  { t0: 34.00, t1: 35.25, lines: ["three days later,"],
+    accents: { "three": "amber", "days": "amber", "later,": "amber" } },
+  { t0: 35.35, t1: 39.05, lines: ["still water turns into a warm,", "green mosquito swamp."],
+    accents: { "green": "green", "mosquito": "green", "swamp.": "green" } },
+  { t0: 39.65, t1: 43.25, lines: ["That's why real pools hide an entire", "circulation system underground."],
+    accents: { "circulation": "teal", "system": "teal", "underground.": "amber" } },
+  { t0: 43.60, t1: 45.65, lines: ["A surface skimmer pulls in floating leaves,"],
+    accents: { "surface": "teal", "skimmer": "teal", "leaves,": "amber" } },
+  { t0: 45.80, t1: 47.80, lines: ["a pump pushes the water through a sand filter,"],
+    accents: { "pump": "amber", "sand": "amber", "filter,": "amber" } },
+  { t0: 47.95, t1: 49.75, lines: ["and return jets shoot it back in—"],
+    accents: { "return": "teal", "jets": "teal" } },
+  { t0: 49.90, t1: 52.35, lines: ["keeping every single drop clean and moving."],
+    accents: { "clean": "teal", "moving.": "teal" } },
+  { t0: 53.10, t1: 54.00, lines: ["Congrats."],
+    accents: { "Congrats.": "amber" } },
+  { t0: 54.10, t1: 55.40, lines: ["You didn't just dig a hole."],
+    accents: { "hole.": "amber" } },
+  { t0: 55.50, t1: 57.85, lines: ["You built an underground", "water-treatment plant."],
+    accents: { "underground": "amber", "water-treatment": "teal", "plant.": "teal" } },
+  { t0: 58.15, t1: 59.85, lines: ["So... what should we build next?"],
+    accents: { "build": "amber", "next?": "amber" } },
+];
+
+function getNightFactor(t) {
+  if (t < 33.20 || t > 36.70) return 0;
+  const fade = smoothstep(33.20, 33.45, t) * (1 - smoothstep(36.45, 36.70, t));
+  const dayAngle = ((t - 33.30) / 1.10) * Math.PI * 2;
+  return fade * smoothstep(0.15, -0.55, Math.sin(dayAngle));
+}
+
+function drawBackdrop(g, t) {
+  const nk = getNightFactor(t);
+  const c0 = lerpRGB([247, 242, 232], [32, 48, 84], nk);
+  const c1 = lerpRGB([239, 234, 225], [22, 34, 62], nk);
+  const c2 = lerpRGB([228, 217, 199], [14, 22, 42], nk);
+
+  const grad = g.createRadialGradient(W * 0.5, H * 0.44, 120, W * 0.5, H * 0.5, H * 0.72);
+  grad.addColorStop(0, c0);
+  grad.addColorStop(0.65, c1);
+  grad.addColorStop(1, c2);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+
+  if (nk < 0.85) {
+    const sh = g.createRadialGradient(W * 0.50, H * 0.73, 20, W * 0.50, H * 0.73, 350);
+    sh.addColorStop(0, `rgba(95, 76, 54, ${(0.16 * (1 - nk)).toFixed(3)})`);
+    sh.addColorStop(1, 'rgba(95, 76, 54, 0)');
+    g.save();
+    g.translate(0, H * 0.73);
+    g.scale(1, 0.30);
+    g.translate(0, -H * 0.73);
+    g.fillStyle = sh;
+    g.fillRect(W * 0.15, H * 0.50, W * 0.70, H * 0.45);
+    g.restore();
+  }
+}
+
+function drawCallouts(g, t, k) {
+  if (!TRACKS) return;
+  for (const c of CALLOUTS) {
+    const enter = easeBack(span(t, c.t0, c.t0 + 0.26));
+    const exit = 1 - easeOut(span(t, c.t1 - 0.18, c.t1));
+    const alpha = clamp(enter) * exit;
+    if (alpha <= 0.01) continue;
+
+    const pt = TRACKS[c.key] && TRACKS[c.key][k];
+    if (!pt) continue;
+    const [tx, ty] = pt;
+
+    g.save();
+    g.globalAlpha = alpha;
+    g.font = '800 24px system-ui, -apple-system, sans-serif';
+    const tw = g.measureText(c.label).width;
+    const pw = tw + 40, ph = 50;
+    const lx = clamp(tx + c.dx, pw / 2 + 28, W - pw / 2 - 28);
+    const ly = clamp(ty + c.dy, 120, 1455);
+
+    g.strokeStyle = c.pop ? 'rgba(217, 56, 41, 0.82)' : 'rgba(42, 37, 32, 0.74)';
+    g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(lx, ly);
+    g.lineTo(tx, ty);
+    g.stroke();
+
+    g.fillStyle = c.dot;
+    g.beginPath();
+    g.arc(tx, ty, 10, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#FFFDF9';
+    g.lineWidth = 3.5;
+    g.stroke();
+
+    const px = lx - pw / 2, py = ly - ph / 2;
+    g.shadowColor = 'rgba(42, 37, 32, 0.22)';
+    g.shadowBlur = 16;
+    g.shadowOffsetY = 6;
+    g.fillStyle = c.pop ? '#D93829' : '#FFFDF9';
+    g.beginPath();
+    g.roundRect(px, py, pw, ph, 13);
+    g.fill();
+    g.shadowColor = 'transparent';
+
+    g.fillStyle = c.pop ? '#FFFDF9' : '#2A2520';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(c.label, lx, ly + 1);
+    g.restore();
+  }
+}
+
+// Staggered Word-by-Word Slide-Up Reveal + Keyword Accent (Dynamic-Sizing Kinetic Captions)
+function drawCaptions(g, t) {
+  if (!SHOW_CAPTIONS) return;
+  const cap = CAPTIONS.find(c => t >= c.t0 && t <= c.t1);
+  if (!cap) return;
+
+  const nk = getNightFactor(t);
+  const exitAlpha = 1 - easeOut(span(t, cap.t1 - 0.14, cap.t1));
+  if (exitAlpha <= 0.01) return;
+
+  const lineWords = cap.lines.map(ln => ln.split(' ').filter(Boolean));
+  const totalWords = lineWords.reduce((s, arr) => s + arr.length, 0);
+  const dur = cap.t1 - cap.t0;
+  const revealSpan = Math.min(dur * 0.72, Math.max(0.28, totalWords * 0.21));
+  const step = totalWords > 1 ? revealSpan / totalWords : 0;
+
+  const fontNormal = '700 38px system-ui, -apple-system, sans-serif';
+  const fontAccent = '800 41px system-ui, -apple-system, sans-serif';
+  const spaceW = 12;
+
+  // Measure each word and compute its reveal progress p
+  let idxCounter = 0;
+  const measuredLines = lineWords.map(words => {
+    const items = words.map(w => {
+      const accentKey = cap.accents && cap.accents[w];
+      g.font = accentKey ? fontAccent : fontNormal;
+      const wt0 = cap.t0 + idxCounter * step;
+      const p = span(t, wt0, wt0 + 0.18);
+      idxCounter++;
+      return { text: w, accentKey, width: g.measureText(w).width, p };
+    });
+    const fullW = items.reduce((s, it) => s + it.width, 0) + Math.max(0, items.length - 1) * spaceW;
+    // Revealed width for this line (allocates full width per revealed word so words never overlap or clip)
+    let revW = 0;
+    let shown = 0;
+    let lineP = 0;
+    for (const it of items) {
+      if (it.p > 0.001) {
+        const k = easeOut(it.p);
+        revW += (shown > 0 ? spaceW : 0) + it.width;
+        shown++;
+        if (k > lineP) lineP = k;
+      }
+    }
+    return { items, fullW, revW, shown, lineP };
+  });
+
+  const activeLines = measuredLines.filter(l => l.shown > 0);
+  if (activeLines.length === 0) return;
+
+  const lineGap = 58;
+  const secondLineP = measuredLines.length > 1 ? measuredLines[1].lineP : 0;
+  const maxRevW = Math.max(...activeLines.map(l => l.revW));
+  const boxW = clamp(maxRevW + 84, 180, W - 72);
+  const boxH = mix(94, 152, secondLineP);
+  const yCenter = 1612;
+  const boxX = (W - boxW) / 2;
+  const boxY = yCenter - boxH / 2;
+  const yBase = boxY + 47;
+
+  // Smooth Day/Night card + text colors (zero abrupt flashing!)
+  const cardBg = `rgba(${Math.round(mix(255, 18, nk))}, ${Math.round(mix(252, 28, nk))}, ${Math.round(mix(245, 52, nk))}, ${mix(0.93, 0.88, nk).toFixed(3)})`;
+  const textNormal = lerpRGB([42, 37, 32], [244, 247, 252], nk);
+
+  g.save();
+  g.globalAlpha = easeOut(span(t, cap.t0, cap.t0 + 0.12)) * exitAlpha;
+
+  // Soft frosted pill that grows cleanly with revealed words/lines
+  g.save();
+  g.shadowColor = `rgba(20, 18, 16, ${mix(0.11, 0.34, nk).toFixed(3)})`;
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 6;
+  g.fillStyle = cardBg;
+  g.beginPath();
+  g.roundRect(boxX, boxY, boxW, boxH, 24);
+  g.fill();
+  g.restore();
+
+  // Clip text neatly inside the frosted pill so slide-up words never poke out the bottom
+  g.save();
+  g.beginPath();
+  g.roundRect(boxX + 4, boxY + 4, boxW - 8, boxH - 8, 20);
+  g.clip();
+
+  measuredLines.forEach((line, li) => {
+    if (line.shown === 0) return;
+    let cursorX = (W - line.revW) / 2;
+    const cy = yBase + li * lineGap;
+    for (const item of line.items) {
+      if (item.p <= 0.001) continue;
+      const k = easeOut(item.p);
+      const slideY = (1 - k) * 24;
+      const popScale = item.accentKey ? (0.84 + 0.16 * easeBack(item.p)) : (0.92 + 0.08 * k);
+      const wAlpha = easeOut(clamp(item.p * 1.5)) * exitAlpha;
+      const cx = cursorX + item.width / 2;
+
+      g.save();
+      g.globalAlpha = wAlpha;
+      g.translate(cx, cy + slideY);
+      g.scale(popScale, popScale);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+
+      if (item.accentKey) {
+        const dayRgb = ACCENT_RGB[item.accentKey] || ACCENT_RGB.teal;
+        const nightRgb = ACCENT_NIGHT_RGB[item.accentKey] || ACCENT_NIGHT_RGB.teal;
+        const pillRgb = [
+          Math.round(mix(dayRgb[0], 255, nk)),
+          Math.round(mix(dayRgb[1], 255, nk)),
+          Math.round(mix(dayRgb[2], 255, nk)),
+        ];
+        g.fillStyle = `rgba(${pillRgb[0]}, ${pillRgb[1]}, ${pillRgb[2]}, ${mix(0.13, 0.15, nk).toFixed(3)})`;
+        g.beginPath();
+        g.roundRect(-item.width / 2 - 10, -25, item.width + 20, 50, 11);
+        g.fill();
+
+        g.font = fontAccent;
+        g.fillStyle = lerpRGB(dayRgb, nightRgb, nk);
+        g.fillText(item.text, 0, 1);
+      } else {
+        g.font = fontNormal;
+        g.fillStyle = textNormal;
+        g.fillText(item.text, 0, 1);
+      }
+      g.restore();
+
+      cursorX += item.width + spaceW;
+    }
+  });
+
+  g.restore();
+  g.restore();
+}
+
+window.TOTAL = TOTAL;
+window.renderAt = async function(t) {
+  t = clamp(t, 0, TOTAL - 1e-4);
+  const k = Math.min(N - 1, Math.floor(t * FPS + 1e-6));
+  const [img] = await Promise.all([getFrame(k), tracksReady]);
+  getFrame(k + 1);
+  getFrame(k + 2);
+
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  drawBackdrop(ctx, t);
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, 0, 0, W, H);
+  }
+  drawCallouts(ctx, t, k);
+  drawCaptions(ctx, t);
+};
+
+window.ready = Promise.all([getFrame(0), tracksReady]).then(() => {
+  if (q.has('t') || window.top !== window) {
+    return window.renderAt(parseFloat(q.get('t') || '0')).then(() => true);
+  }
+  requestAnimationFrame(function loop(ms) {
+    window.renderAt((ms / 1000) % TOTAL);
+    requestAnimationFrame(loop);
+  });
+  return true;
+});
+</script></body></html>

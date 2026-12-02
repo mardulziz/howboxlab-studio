@@ -1,0 +1,13 @@
+{
+  "fps": 24,
+  "scenes": [
+    "scenes/01-pool-cutaway.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/sfx.wav",
+      "start": 0,
+      "volume": 1.0
+    }
+  ]
+}

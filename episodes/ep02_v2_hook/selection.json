@@ -1,0 +1,137 @@
+{
+  "project": "project-ep02-v2.json",
+  "time": 48.454,
+  "scene": "scenes/01-ep02-v2-full.html",
+  "sceneIndex": 1,
+  "sceneTime": 48.454,
+  "frame": 1162,
+  "transition": null,
+  "audio": null,
+  "range": null,
+  "marks": [
+    {
+      "note": "ini terlalu atas kepala si maskot, dari hook awal sampai scene ini harusnya dia tetap di dekat center line dari frame, meskipun gak pas banget di center line",
+      "id": "8d7661f9-97f1-4e0b-a379-867fc49936cd",
+      "n": 1,
+      "time": 6.434,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 6.434,
+      "frame": 154,
+      "transition": null,
+      "box": {
+        "x": 6,
+        "y": 5,
+        "w": 1074,
+        "h": 1915
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/1.png",
+      "project": "project-ep02-v2.json"
+    },
+    {
+      "note": "ini gak mencerminkan sumur sih, karena air nya masih hijau. dan lu harus nya memperlihatkan maskot untuk menimba air, lu bisa bikin maskot terbaring untuk mengambil air menggunakan gelas, atau bisa juga dia menimba layaknya sumur menggunakan katrol",
+      "id": "1a2cd947-83d6-46d3-a47c-b25bb563e840",
+      "n": 2,
+      "time": 3.541,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.541,
+      "frame": 84,
+      "transition": null,
+      "box": {
+        "x": 14,
+        "y": 2,
+        "w": 1043,
+        "h": 1579
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/2.png",
+      "project": "project-ep02-v2.json"
+    },
+    {
+      "note": "scene ini harusnya muncul saat lu bilang \"and... whatever your..\"\n\njadi sebelum ini harusnya ada scene lain yang menjelaskan tentang air hujan yang masuk ke dalam lubang",
+      "id": "a7f7934a-759e-43e6-b73c-0a5ed061eecb",
+      "n": 3,
+      "time": 9.945,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 9.945,
+      "frame": 238,
+      "transition": null,
+      "box": {
+        "x": 7,
+        "y": 432,
+        "w": 1073,
+        "h": 1106
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/3.png",
+      "project": "project-ep02-v2.json"
+    },
+    {
+      "note": "di akhir kenapa ada suara asing, remove aja",
+      "id": "214e01ed-bad9-4000-8e46-5e2c8c1f5952",
+      "n": 4,
+      "time": 59.288,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 59.288,
+      "frame": 1422,
+      "transition": null,
+      "box": null,
+      "point": {
+        "x": 889,
+        "y": 973
+      },
+      "range": null,
+      "image": "selection/4.png",
+      "project": "project-ep02-v2.json"
+    },
+    {
+      "note": "lu bisa juga meng-highlight lubang nya dengan exposure yang lebih terang sepersekian detik agar audience langsung paham yang mana yang sedang lu sebutkan",
+      "id": "39a441bb-c475-4373-bfe1-64e1d591d67d",
+      "n": 5,
+      "time": 1.123,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 1.123,
+      "frame": 26,
+      "transition": null,
+      "box": {
+        "x": 8,
+        "y": 758,
+        "w": 988,
+        "h": 793
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/5.png",
+      "project": "project-ep02-v2.json"
+    },
+    {
+      "note": "disini lu bisa buat scene baru, misal nya maskot sedang minum air",
+      "id": "443e9e29-3666-4ce6-a027-6eafb53800c6",
+      "n": 6,
+      "time": 3.971,
+      "scene": "scenes/01-ep02-v2-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 3.971,
+      "frame": 95,
+      "transition": null,
+      "box": {
+        "x": 7,
+        "y": 41,
+        "w": 1073,
+        "h": 1730
+      },
+      "point": null,
+      "range": null,
+      "image": "selection/6.png",
+      "project": "project-ep02-v2.json"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HOWBOXLAB Ep 02 — Dedicated Custom Thumbnail (1080x1920)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #EFEAE1; display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; }
+</style></head><body><canvas id="c"></canvas>
+<script>
+const W = 1080, H = 1920;
+const q = new URLSearchParams(location.search);
+const S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c');
+cv.width = Math.round(W * S);
+cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+
+const heroImg = new Image();
+heroImg.src = 'out/thumb_hero_3d.png';
+const imgReady = heroImg.decode().catch(() => {});
+
+function drawPillBadge(cx, cy, text, bg, border, fg = '#FFFFFF', fontSize = 36) {
+  ctx.save();
+  ctx.font = `900 ${fontSize}px "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = 28, boxW = tw + padX * 2, boxH = fontSize + 28;
+  ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
+  ctx.beginPath();
+  ctx.roundRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, 18);
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy + 2);
+  ctx.restore();
+}
+
+window.TOTAL = 1;
+window.renderAt = async function() {
+  await imgReady;
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+
+  // Warm studio gradient backdrop
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#F5F0E6');
+  bg.addColorStop(0.45, '#EFEAE1');
+  bg.addColorStop(1, '#148EA8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Dedicated 3D Hero Cutaway Render (shifted slightly down to leave clean upper headline stage)
+  if (heroImg.complete && heroImg.naturalWidth > 0) {
+    ctx.drawImage(heroImg, 0, 120, W, H);
+  }
+
+  // Subtle top studio fade so bold headline pops cleanly even at 150px mobile feed width
+  const topFade = ctx.createLinearGradient(0, 0, 0, 560);
+  topFade.addColorStop(0, 'rgba(245, 240, 230, 0.98)');
+  topFade.addColorStop(0.72, 'rgba(245, 240, 230, 0.88)');
+  topFade.addColorStop(1, 'rgba(245, 240, 230, 0.0)');
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, 0, W, 560);
+
+  // Bold High-CTR Hook Headline (strictly inside 4-sided safe zone: >=120px L/R, >=180px Top!)
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Eyebrow pill
+  drawPillBadge(W / 2, 185, 'HOWBOXLAB  •  3D CUTAWAY', '#1E2126', '#1E2126', '#F5BE32', 26);
+
+  // Line 1: WHY 300 FT
+  ctx.font = '900 112px "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+  ctx.fillStyle = '#181A1E';
+  const w1 = ctx.measureText('WHY ').width;
+  const w2 = ctx.measureText('300 FT').width;
+  const startX = W / 2 - (w1 + w2) / 2;
+  ctx.textAlign = 'left';
+  ctx.fillText('WHY ', startX, 305);
+  // Highlighted amber/coral pill behind "300 FT"
+  ctx.fillStyle = '#D93829';
+  ctx.beginPath();
+  ctx.roundRect(startX + w1 - 14, 242, w2 + 28, 124, 22);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('300 FT', startX + w1, 305);
+
+  // Line 2: FOR CLEAN WATER?
+  ctx.textAlign = 'center';
+  ctx.font = '900 76px "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+  ctx.fillStyle = '#181A1E';
+  ctx.fillText('FOR CLEAN WATER?', W / 2, 428);
+  ctx.restore();
+
+  // Iconic High-Contrast Depth Comparison Badges (strictly inside 4-sided safe margins!)
+  // Left-upper contrast: 25 FT = DIRTY
+  drawPillBadge(285, 1085, '25 FT  ✕ DIRTY', '#D93829', '#FFFFFF', '#FFFFFF', 32);
+  // Bottom glowing contrast: 300 FT = PURE (strictly above bottom 25% UI zone!)
+  drawPillBadge(W / 2, 1365, '300 FT  ✓ PURE WATER', '#0A859C', '#FFFFFF', '#FFFFFF', 38);
+};
+
+window.ready = window.renderAt().then(() => true);
+</script></body></html>

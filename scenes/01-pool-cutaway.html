@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HOWBOXLAB Ep01 — Scene 2: Pool Cutaway</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #EFEAE1; display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; }
+</style></head><body><canvas id="c"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 24, N = 192;
+const TOTAL = N / FPS;
+const SHOW_CAPTIONS = true; // Set false once English VO is recorded if preferred
+const q = new URLSearchParams(location.search);
+const S = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c');
+cv.width = Math.round(W * S);
+cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = k => 1 - (1 - clamp(k)) ** 3;
+const easeBack = k => { k = clamp(k) - 1; return 1 + k * k * (2.6 * k + 1.6); };
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+let TRACKS = null;
+const tracksReady = fetch('../assets/tracking.json').then(r => r.json()).then(d => { TRACKS = d; return d; });
+
+// Preload Blender Cycles PNG frames on demand
+const cache = new Map();
+function getFrame(k) {
+  k = Math.max(0, Math.min(N - 1, k));
+  if (!cache.has(k)) {
+    const img = new Image();
+    img.src = `../assets/frames/${String(k + 1).padStart(4, '0')}.png`;
+    cache.set(k, img.decode().then(() => img).catch(() => img));
+    if (cache.size > 16) cache.delete(cache.keys().next().value);
+  }
+  return cache.get(k);
+}
+
+// 3D-camera-tracked callouts: anchor [tx, ty] comes from Blender world_to_camera_view per frame!
+// Label pill sits at [tx + dx, ty + dy] so both dot & pill move in exact lockstep with the 3D object.
+const CALLOUTS = [
+  { key: 'rebar',      t0: 1.2, t1: 3.4, dx: 95,   dy: 175,  label: 'STEEL REBAR & CONCRETE', dot: '#556B45' },
+  { key: 'skimmer',    t0: 2.7, t1: 5.0, dx: -30,  dy: -145, label: 'SURFACE SKIMMER',        dot: '#2E6BE6' },
+  { key: 'pump',       t0: 4.2, t1: 7.4, dx: -15,  dy: 155,  label: 'PUMP & SAND FILTER',     dot: '#E3A82B' },
+  { key: 'return_jet', t0: 5.7, t1: 7.8, dx: -245, dy: -165, label: 'CLEAN RETURN JETS',      dot: '#2EB8CD' },
+];
+
+// Minimalist clean captions in safe zone (below diorama, Y = 1565)
+const CAPTIONS = [
+  { t0: 0.2, t1: 3.8, lines: ["That's why real pools hide an entire", "circulation system underground."] },
+  { t0: 4.0, t1: 7.8, lines: ["Skimmer, pump, filter, and return jets—", "keeping every drop crystal clear."] },
+];
+
+function drawBackdrop(g) {
+  const grad = g.createRadialGradient(W * 0.5, H * 0.47, 120, W * 0.5, H * 0.5, H * 0.72);
+  grad.addColorStop(0, '#F7F2E8');
+  grad.addColorStop(0.65, '#EFEAE1');
+  grad.addColorStop(1, '#E4D9C7');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+
+  // Soft studio floor shadow beneath floating diorama
+  const sh = g.createRadialGradient(W * 0.50, H * 0.72, 20, W * 0.50, H * 0.72, 340);
+  sh.addColorStop(0, 'rgba(95, 76, 54, 0.16)');
+  sh.addColorStop(1, 'rgba(95, 76, 54, 0)');
+  g.save();
+  g.translate(0, H * 0.72);
+  g.scale(1, 0.32);
+  g.translate(0, -H * 0.72);
+  g.fillStyle = sh;
+  g.fillRect(W * 0.15, H * 0.50, W * 0.70, H * 0.45);
+  g.restore();
+}
+
+function drawCallouts(g, t, k) {
+  if (!TRACKS) return;
+  for (const c of CALLOUTS) {
+    const enter = easeBack(span(t, c.t0, c.t0 + 0.35));
+    const exit = 1 - easeOut(span(t, c.t1 - 0.25, c.t1));
+    const alpha = clamp(enter) * exit;
+    if (alpha <= 0.01) continue;
+
+    const pt = TRACKS[c.key] && TRACKS[c.key][k];
+    if (!pt) continue;
+    const [tx, ty] = pt;
+
+    g.save();
+    g.globalAlpha = alpha;
+    g.font = '800 22px system-ui, -apple-system, sans-serif';
+    const tw = g.measureText(c.label).width;
+    const pw = tw + 36, ph = 46;
+    const lx = clamp(tx + c.dx, pw / 2 + 28, W - pw / 2 - 28);
+    const ly = clamp(ty + c.dy, 120, 1495);
+
+    // Leader line locked to exact 3D-tracked [tx, ty]
+    g.strokeStyle = 'rgba(42, 37, 32, 0.65)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(lx, ly);
+    g.lineTo(tx, ty);
+    g.stroke();
+
+    // Anchor dot pinned pixel-perfect to the 3D object
+    g.fillStyle = c.dot;
+    g.beginPath();
+    g.arc(tx, ty, 9, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#FFFDF9';
+    g.lineWidth = 3;
+    g.stroke();
+
+    // Pill tag
+    const px = lx - pw / 2, py = ly - ph / 2;
+    g.shadowColor = 'rgba(42, 37, 32, 0.16)';
+    g.shadowBlur = 14;
+    g.shadowOffsetY = 5;
+    g.fillStyle = '#FFFDF9';
+    g.beginPath();
+    g.roundRect(px, py, pw, ph, 12);
+    g.fill();
+    g.shadowColor = 'transparent';
+
+    g.fillStyle = '#2A2520';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(c.label, lx, ly + 1);
+    g.restore();
+  }
+}
+
+function drawCaptions(g, t) {
+  if (!SHOW_CAPTIONS) return;
+  const cap = CAPTIONS.find(c => t >= c.t0 && t <= c.t1);
+  if (!cap) return;
+  const a = easeOut(span(t, cap.t0, cap.t0 + 0.22)) * (1 - easeOut(span(t, cap.t1 - 0.2, cap.t1)));
+  g.save();
+  g.globalAlpha = a;
+  g.font = '600 38px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const y0 = 1565;
+
+  g.fillStyle = 'rgba(247, 242, 232, 0.88)';
+  g.beginPath();
+  g.roundRect(90, y0 - 44, W - 180, 140, 22);
+  g.fill();
+
+  cap.lines.forEach((ln, i) => {
+    g.fillStyle = '#2A2520';
+    g.fillText(ln, W / 2, y0 + i * 52);
+  });
+  g.restore();
+}
+
+window.TOTAL = TOTAL;
+window.EVENTS = [
+  { name: 'tick', t: 1.2 },
+  { name: 'tick', t: 2.7 },
+  { name: 'tick', t: 4.2 },
+  { name: 'tick', t: 5.7 },
+];
+
+window.renderAt = async function(t) {
+  t = clamp(t, 0, TOTAL - 1e-4);
+  const k = Math.min(N - 1, Math.floor(t * FPS + 1e-6));
+  const [img] = await Promise.all([getFrame(k), tracksReady]);
+  getFrame(k + 1);
+  getFrame(k + 2);
+
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  drawBackdrop(ctx);
+  if (img && img.complete && img.naturalWidth > 0) {
+    const dw = W * 0.90, dh = H * 0.90;
+    ctx.drawImage(img, (W - dw) / 2, 165, dw, dh);
+  }
+  drawCallouts(ctx, t, k);
+  drawCaptions(ctx, t);
+};
+
+window.ready = Promise.all([getFrame(0), tracksReady]).then(() => {
+  if (q.has('t') || window.top !== window) {
+    return window.renderAt(parseFloat(q.get('t') || '0')).then(() => true);
+  }
+  requestAnimationFrame(function loop(ms) {
+    window.renderAt((ms / 1000) % TOTAL);
+    requestAnimationFrame(loop);
+  });
+  return true;
+});
+</script></body></html>

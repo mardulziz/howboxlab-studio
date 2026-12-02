@@ -1,0 +1,40 @@
+{
+  "webapp_url": "https://script.google.com/macros/s/AKfycbzw9IxA1WPoPYC_2Dex4wEA9gyp7iA8fJ8AylK4e1xgLOIKBHcoHAJ6ERSdKXC_XTEUqQ/exec",
+  "market": "Global (English)",
+  "production_target": "Premium 3D IP (Blender 5.0.1 .glb mascot & cutaway kit + motlab composition)",
+  "niches": {
+    "Engineering_Explainers": [
+      "howthingswork",
+      "3danimation",
+      "engineering",
+      "explained",
+      "ancientengineering"
+    ],
+    "Technology": [
+      "techfacts",
+      "howitworks",
+      "engineeringexplained"
+    ],
+    "Psychology": [
+      "psychologyfacts",
+      "humanbehavior",
+      "cognitivebias"
+    ],
+    "Unique_Facts": [
+      "didyouknowfacts",
+      "sciencefacts",
+      "weirdhistory"
+    ]
+  },
+  "outlier_rules": {
+    "min_views": 50000,
+    "min_multiplier": 3.0,
+    "min_sub_multiplier": 5.0,
+    "max_age_days": 60,
+    "max_duration_sec": 180,
+    "entries_per_hashtag": 12,
+    "channel_sample_size": 15,
+    "max_outliers_per_niche": 3,
+    "top_n_for_visual_analysis": 5
+  }
+}

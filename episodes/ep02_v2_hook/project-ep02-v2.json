@@ -1,0 +1,18 @@
+{
+  "fps": 24,
+  "scenes": [
+    "scenes/01-ep02-v2-full.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/vo_ep02_v2_final.wav",
+      "start": 0,
+      "volume": 1.0
+    },
+    {
+      "file": "audio/sfx_ep02_v2.wav",
+      "start": 0,
+      "volume": 0.48
+    }
+  ]
+}

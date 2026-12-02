@@ -1,0 +1,12 @@
+{
+  "channel": "HOWBOXLAB",
+  "provider": "Google AI Studio (akun podcast)",
+  "model": "gemini-3.8-flash-tts",
+  "category": "Podcast",
+  "speaker": "Rami",
+  "language": "en-US",
+  "temperature": 1.0,
+  "render_engine": "BLENDER_EEVEE",
+  "max_render_workers": 2,
+  "voice_style": "Speak like a humble, curious friend in his late 20s casually explaining something cool over coffee. Natural, warm, conversational American English—never stiff, never scripted, and zero radio-announcer or YouTube-hype energy. Keep a relaxed, steady medium pace (~145 words per minute) with natural micro-pauses before surprising turns and a subtle, dry, amused tone on the funny lines. Soft-spoken confidence, gentle vocal smiles, crisp articulation, intimate close-mic podcast quality with no background noise."
+}

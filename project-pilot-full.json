@@ -1,0 +1,18 @@
+{
+  "fps": 24,
+  "scenes": [
+    "scenes/01-pilot-full.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/vo_pilot1_full.wav",
+      "start": 0,
+      "volume": 1.0
+    },
+    {
+      "file": "audio/sfx_full.wav",
+      "start": 0,
+      "volume": 0.65
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Secrets & credentials (NEVER push to GitHub — transfer 1x offline via HOWBOXLAB_SECRETS_ONLY.zip)
+secrets/
+.env
+
+# OS-specific Python virtualenvs (each OS builds its own native .venv)
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+
+# Heavy local render caches & final video binaries (regenerated locally)
+assets/frames_*/
+episodes/*/assets/frames_*/
+out/*.mp4
+episodes/*/out/*.mp4
+episodes/*/out/stills*/
+UPLOAD_READY/*.mp4
+backup/
+*.blend1
