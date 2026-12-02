@@ -17,7 +17,7 @@
     "age_days": 41,
     "duration_sec": 24,
     "status": "Candidate",
-    "contact_sheet": "/Users/kudarindo/.gemini/antigravity/scratch/outlier-radar/data/contact_sheets/qY-PKN5g3aM.jpg",
+    "contact_sheet": "data/contact_sheets/qY-PKN5g3aM.jpg",
     "transcript": ""
   },
   {
@@ -38,7 +38,7 @@
     "age_days": 18,
     "duration_sec": 5,
     "status": "Candidate",
-    "contact_sheet": "/Users/kudarindo/.gemini/antigravity/scratch/outlier-radar/data/contact_sheets/dqV7YP8oWcU.jpg",
+    "contact_sheet": "data/contact_sheets/dqV7YP8oWcU.jpg",
     "transcript": ""
   },
   {
@@ -59,7 +59,7 @@
     "age_days": 14,
     "duration_sec": 18,
     "status": "Candidate",
-    "contact_sheet": "/Users/kudarindo/.gemini/antigravity/scratch/outlier-radar/data/contact_sheets/YFwOsLMA-Wo.jpg",
+    "contact_sheet": "data/contact_sheets/YFwOsLMA-Wo.jpg",
     "transcript": ""
   },
   {
@@ -80,7 +80,7 @@
     "age_days": 43,
     "duration_sec": 39,
     "status": "Candidate",
-    "contact_sheet": "/Users/kudarindo/.gemini/antigravity/scratch/outlier-radar/data/contact_sheets/_fEaTBA9TnU.jpg",
+    "contact_sheet": "data/contact_sheets/_fEaTBA9TnU.jpg",
     "transcript": "Ah. I just woke up from a dream &gt;&gt; [music] &gt;&gt; where you and I had to say goodbye. And I don't know what it all means. But since I survived, I realized wherever you go, [music and singing] that's where I'll follow. Nobody's [singing] promised tomorrow. So I'mma love you every night like it's the last night. Like it's the [music and singing] last night. If the world was ending"
   },
   {
@@ -101,7 +101,7 @@
     "age_days": 38,
     "duration_sec": 16,
     "status": "Candidate",
-    "contact_sheet": "/Users/kudarindo/.gemini/antigravity/scratch/outlier-radar/data/contact_sheets/arICjtvP_8M.jpg",
+    "contact_sheet": "data/contact_sheets/arICjtvP_8M.jpg",
     "transcript": ""
   }
 ]

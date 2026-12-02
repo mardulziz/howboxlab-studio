@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generate HOWBOXLAB English VO directly via Google AI Studio (Gemini TTS).
 
-Uses `/Users/kudarindo/.gemini/antigravity/scratch/howboxlab-ep01/.env` (akun podcast)
-and locked `voice_profile.json` (Speaker: Rami, Temperature: 1.0).
+Uses project-root `.env` and locked `voice_profile.json` (Speaker: Rami, Temperature: 1.0).
 
-Usage:
-  /Users/kudarindo/.gemini/antigravity/scratch/scaledigest/.venv-tts/bin/python \
-    /Users/kudarindo/.gemini/antigravity/scratch/howboxlab-ep01/audio/generate_vo.py \
-    --text script.txt --out audio/vo.wav
+Usage (Windows):
+  .\\.venv\\Scripts\\python.exe audio\\generate_vo.py --text script.txt --out audio\\vo.wav
+
+Usage (macOS/Linux):
+  ./.venv/bin/python audio/generate_vo.py --text script.txt --out audio/vo.wav
 """
 import argparse
 import json

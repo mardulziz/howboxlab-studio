@@ -2,21 +2,43 @@
 import datetime
 import json
 import os
+import shutil
 import statistics
 import subprocess
+import sys
 
 from sheet_client import append_outliers
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 SEEN_PATH = os.path.join(DATA_DIR, "seen_urls.json")
 OUTLIERS_PATH = os.path.join(DATA_DIR, "latest_outliers.json")
-YT_DLP = "/Users/kudarindo/.local/bin/yt-dlp"
+
+
+def resolve_yt_dlp_cmd():
+    candidates = [
+        os.path.join(os.path.dirname(sys.executable), "yt-dlp.exe"),
+        os.path.join(os.path.dirname(sys.executable), "yt-dlp"),
+        os.path.join(REPO_ROOT, ".venv", "Scripts", "yt-dlp.exe"),
+        os.path.join(REPO_ROOT, ".venv", "bin", "yt-dlp"),
+        shutil.which("yt-dlp"),
+        os.path.expanduser("~/.local/bin/yt-dlp"),
+        "/opt/homebrew/bin/yt-dlp",
+        "/usr/local/bin/yt-dlp",
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return [path]
+    return [sys.executable, "-m", "yt_dlp"]
+
+
+YT_DLP_CMD = resolve_yt_dlp_cmd()
 
 
 def run_ytdlp_json(args, timeout=45):
-    cmd = [YT_DLP, "--no-warnings", "--no-update", "--ignore-errors", "--dump-single-json"] + args
+    cmd = YT_DLP_CMD + ["--no-warnings", "--no-update", "--ignore-errors", "--dump-single-json"] + args
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         if not res.stdout.strip():

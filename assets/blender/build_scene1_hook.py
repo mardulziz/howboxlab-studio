@@ -6,7 +6,7 @@ Synced to Rami's real VO (vo_pilot1_full.wav 0.0s - 5.5s):
   3.50 - 5.50s: "...and fill it with water." (Shovel drops by mound, mascot aims green garden hose, blue water stream fills the pit)
 
 Usage:
-  /Applications/Blender.app/Contents/MacOS/Blender -b -P build_scene1_hook.py -- <out_dir> <width> [times...]
+  blender -b -P build_scene1_hook.py -- <out_dir> <width> [times...]
 """
 import math
 import os

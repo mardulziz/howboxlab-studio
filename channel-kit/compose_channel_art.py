@@ -14,19 +14,33 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 
 def load_font(size, bold=True):
+    win_fonts = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
     candidates = (
         [
+            # macOS
             "/System/Library/Fonts/Supplemental/Arial Black.ttf",
             "/System/Library/Fonts/HelveticaNeue.ttc",
             "/System/Library/Fonts/Avenir Next.ttc",
             "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf",
             "/System/Library/Fonts/SFNS.ttf",
+            # Windows
+            os.path.join(win_fonts, "ariblk.ttf"),
+            os.path.join(win_fonts, "segoeuib.ttf"),
+            os.path.join(win_fonts, "arialbd.ttf"),
+            # Linux
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         ]
         if bold
         else [
+            # macOS
             "/System/Library/Fonts/Avenir Next.ttc",
             "/System/Library/Fonts/HelveticaNeue.ttc",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
+            # Windows
+            os.path.join(win_fonts, "segoeui.ttf"),
+            os.path.join(win_fonts, "arial.ttf"),
+            # Linux
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         ]
     )
     for path in candidates:

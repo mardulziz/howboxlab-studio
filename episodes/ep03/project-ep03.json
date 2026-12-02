@@ -1,0 +1,23 @@
+{
+  "fps": 24,
+  "scenes": [
+    "scenes/01-ep03-full.html"
+  ],
+  "audio": [
+    {
+      "file": "audio/vo_ep03_final.wav",
+      "start": 0,
+      "volume": 1.0
+    },
+    {
+      "file": "audio/sfx_ep03.wav",
+      "start": 0,
+      "volume": 0.48
+    },
+    {
+      "file": "audio/bgm_ep03_bed.wav",
+      "start": 0,
+      "volume": 0.06
+    }
+  ]
+}

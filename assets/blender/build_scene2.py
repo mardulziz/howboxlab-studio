@@ -1,7 +1,7 @@
 """HOWBOXLAB Ep01 — Scene 2: Hero Architectural Pool Cutaway Diorama (Blender 5.0.1 Cycles).
 
 Usage:
-  /Applications/Blender.app/Contents/MacOS/Blender -b -P build_scene2.py -- <out_dir> <width> <samples> [times...]
+  blender -b -P build_scene2.py -- <out_dir> <width> <samples> [times...]
   If times are omitted, renders all 192 frames (8.0s @ 24fps) and exports reusable .glb asset kit.
 """
 import math

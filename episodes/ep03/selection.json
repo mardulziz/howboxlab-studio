@@ -1,0 +1,85 @@
+{
+  "project": "project-ep03.json",
+  "time": 21.573,
+  "scene": "scenes/01-ep03-full.html",
+  "sceneIndex": 1,
+  "sceneTime": 21.573,
+  "frame": 517,
+  "transition": null,
+  "audio": null,
+  "range": {
+    "start": 0,
+    "end": 68,
+    "scenes": [
+      1
+    ]
+  },
+  "marks": [
+    {
+      "id": "77cc32b8-6651-42f0-bc21-33334ac7da28",
+      "n": 1,
+      "note": "jangan pakai text box deh, lalu semua transkrip buat 1 line aja yang terdiri dari 1-3 kata, dan gak usah pakairiasi warna, cukup 1 warna yang sama aja",
+      "time": 18.411,
+      "scene": "scenes/01-ep03-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 18.411,
+      "frame": 441,
+      "transition": null,
+      "box": {
+        "x": 224,
+        "y": 1253,
+        "w": 619,
+        "h": 245
+      },
+      "point": null,
+      "stroke": null,
+      "range": null,
+      "image": "selection/1.png",
+      "project": "project-ep03.json"
+    },
+    {
+      "id": "1c472f16-f3ad-45fa-84db-9044357e852b",
+      "n": 2,
+      "note": "gak mungkin nembus dong antar komponen nya, coba buat lebih proporsional",
+      "time": 19.938,
+      "scene": "scenes/01-ep03-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 19.938,
+      "frame": 478,
+      "transition": null,
+      "box": {
+        "x": 90,
+        "y": 482,
+        "w": 827,
+        "h": 757
+      },
+      "point": null,
+      "stroke": null,
+      "range": null,
+      "image": "selection/2.png",
+      "project": "project-ep03.json"
+    },
+    {
+      "id": "d71b3cdb-3652-4e29-b175-1013817cd602",
+      "n": 3,
+      "note": "ini masih nembus?",
+      "time": 22.309,
+      "scene": "scenes/01-ep03-full.html",
+      "sceneIndex": 1,
+      "sceneTime": 22.309,
+      "frame": 535,
+      "transition": null,
+      "box": {
+        "x": 120,
+        "y": 378,
+        "w": 902,
+        "h": 1022
+      },
+      "point": null,
+      "stroke": null,
+      "range": null,
+      "image": "selection/3.png",
+      "project": "project-ep03.json"
+    }
+  ]
+}

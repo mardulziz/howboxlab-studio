@@ -3,9 +3,12 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 OUTLIERS_PATH = os.path.join(DATA_DIR, "latest_outliers.json")
@@ -13,8 +16,39 @@ STRATEGIST_PATH = os.path.join(DATA_DIR, "top_for_strategist.json")
 SHEETS_DIR = os.path.join(DATA_DIR, "contact_sheets")
 TMP_DIR = os.path.join(DATA_DIR, "tmp")
 
-YT_DLP = "/Users/kudarindo/.local/bin/yt-dlp"
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
+
+def resolve_yt_dlp_cmd():
+    candidates = [
+        os.path.join(os.path.dirname(sys.executable), "yt-dlp.exe"),
+        os.path.join(os.path.dirname(sys.executable), "yt-dlp"),
+        os.path.join(REPO_ROOT, ".venv", "Scripts", "yt-dlp.exe"),
+        os.path.join(REPO_ROOT, ".venv", "bin", "yt-dlp"),
+        shutil.which("yt-dlp"),
+        os.path.expanduser("~/.local/bin/yt-dlp"),
+        "/opt/homebrew/bin/yt-dlp",
+        "/usr/local/bin/yt-dlp",
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return [path]
+    return [sys.executable, "-m", "yt_dlp"]
+
+
+def resolve_ffmpeg():
+    candidates = [
+        shutil.which("ffmpeg"),
+        os.path.expanduser("~/AppData/Local/Microsoft/WinGet/Links/ffmpeg.exe"),
+        "/opt/homebrew/bin/ffmpeg",
+        "/usr/local/bin/ffmpeg",
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return "ffmpeg"
+
+
+YT_DLP_CMD = resolve_yt_dlp_cmd()
+FFMPEG = resolve_ffmpeg()
 
 
 def clean_vtt(vtt_path):
@@ -63,7 +97,7 @@ def extract_contact_sheet(video_path, out_jpg, duration_sec):
 def download_video_for_frames(vid_id, url):
     out_tpl = os.path.join(TMP_DIR, f"{vid_id}.%(ext)s")
     for fmt in ["bv*[height<=720]/b[height<=720]", "best"]:
-        cmd = [YT_DLP, "--no-warnings", "--no-update", "-f", fmt, "-o", out_tpl, url]
+        cmd = YT_DLP_CMD + ["--no-warnings", "--no-update", "-f", fmt, "-o", out_tpl, url]
         try:
             subprocess.run(cmd, capture_output=True, text=True, timeout=50)
         except subprocess.TimeoutExpired:
@@ -79,8 +113,8 @@ def download_video_for_frames(vid_id, url):
 
 def download_transcript(vid_id, url):
     out_tpl = os.path.join(TMP_DIR, f"{vid_id}.%(ext)s")
-    cmd = [
-        YT_DLP, "--no-warnings", "--no-update",
+    cmd = YT_DLP_CMD + [
+        "--no-warnings", "--no-update",
         "--skip-download",
         "--write-auto-sub", "--write-sub",
         "--sub-lang", "en", "--sub-format", "vtt",
@@ -134,7 +168,7 @@ def main():
                 pass
 
         enriched = dict(item)
-        enriched["contact_sheet"] = contact_jpg if has_sheet else None
+        enriched["contact_sheet"] = f"data/contact_sheets/{vid_id}.jpg" if has_sheet else None
         enriched["transcript"] = transcript
         results.append(enriched)
         print(f"  -> contact_sheet={has_sheet}, transcript_len={len(transcript)}", flush=True)

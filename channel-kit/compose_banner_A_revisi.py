@@ -11,7 +11,7 @@ import compose_channel_art as cca
 
 RAW_DIR = os.path.join(BASE_DIR, "raw_3d")
 OUT_DIR = os.path.join(BASE_DIR, "final")
-ARTIFACT_DIR = "/Users/kudarindo/.gemini/antigravity/brain/ccdd8704-dd56-4944-8cdf-aa60f5fed24f"
+ARTIFACT_DIR = os.environ.get("ARTIFACT_DIR", "")
 
 
 def main():
@@ -69,7 +69,8 @@ def main():
 
     prev_path = os.path.join(OUT_DIR, "preview_banner_A_revisi.png")
     sheet.save(prev_path, "PNG")
-    sheet.save(os.path.join(ARTIFACT_DIR, "preview_banner_A_revisi.png"), "PNG")
+    if ARTIFACT_DIR and os.path.isdir(ARTIFACT_DIR):
+        sheet.save(os.path.join(ARTIFACT_DIR, "preview_banner_A_revisi.png"), "PNG")
     print("Saved:", p_a1, p_a2, prev_path)
 
 

@@ -55,6 +55,18 @@ def append_blueprints(rows):
     return call_webapp({"action": "appendBlueprints", "rows": rows})
 
 
+def append_us_tech_radar(rows):
+    return call_webapp({"action": "appendUsTechRadar", "rows": rows})
+
+
+def write_us_tech_radar_report(summary_rows, table_rows):
+    return call_webapp({
+        "action": "writeUsTechRadarReport",
+        "summaryRows": summary_rows,
+        "tableRows": table_rows,
+    })
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         print(json.dumps(call_webapp({"action": "test"}), indent=2))
@@ -62,5 +74,9 @@ if __name__ == "__main__":
         with open(sys.argv[2], "r", encoding="utf-8") as f:
             rows = json.load(f)
         print(json.dumps(append_blueprints(rows), indent=2))
+    elif len(sys.argv) > 2 and sys.argv[1] == "push-us-radar":
+        with open(sys.argv[2], "r", encoding="utf-8") as f:
+            rows = json.load(f)
+        print(json.dumps(append_us_tech_radar(rows), indent=2))
     else:
-        print("Usage: sheet_client.py test | push-blueprints <rows.json>")
+        print("Usage: sheet_client.py test | push-blueprints <rows.json> | push-us-radar <rows.json>")

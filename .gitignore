@@ -19,3 +19,5 @@ episodes/*/out/stills*/
 UPLOAD_READY/*.mp4
 backup/
 *.blend1
+*_raw.wav
+*_raw.mp3

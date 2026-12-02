@@ -1,0 +1,77 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Sync Pull",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/_sync/SYNC_MAC.sh",
+        "pull"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\_sync\\SYNC_WINDOWS.ps1",
+          "pull"
+        ]
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": false,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Sync Push",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/_sync/SYNC_MAC.sh",
+        "push",
+        "${input:syncCommitMessage}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\_sync\\SYNC_WINDOWS.ps1",
+          "push",
+          "${input:syncCommitMessage}"
+        ]
+      },
+      "presentation": {
+        "echo": false,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "syncCommitMessage",
+      "type": "promptString",
+      "description": "Commit message untuk Sync Push",
+      "default": "Sync update"
+    }
+  ]
+}

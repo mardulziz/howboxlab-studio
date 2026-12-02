@@ -32,7 +32,8 @@ def build_gear(name, radius, thickness, teeth, loc, mat, parent, rot=(0, 0, 0)):
 
 
 def main():
-    out_dir = os.path.abspath("/Users/kudarindo/.gemini/antigravity/scratch/howboxlab-ep01/channel-kit/raw_3d")
+    proj_dir = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+    out_dir = os.path.join(proj_dir, "channel-kit", "raw_3d")
     os.makedirs(out_dir, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)

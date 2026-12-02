@@ -85,6 +85,23 @@ Whenever reviewing, scoring, or recommending outlier videos (from Outlier Radar,
 3. **Channel Pillar & Grid Variety Check:**
    - Cross-check the candidate against the last 2–3 episodes on the channel so the feed avoids repetitive back-to-back sub-themes (e.g., 3 water/plumbing topics in a row) unless intentionally planned as a series.
 
+## User-First Data Delivery & Zero-Friction UX Rules
+Apply these rules in **every interaction** across all channels under `~/Documents/CHANNEL/`:
+
+1. **Always Provide Clickable Direct Links on EVERY Suggestion & Reference (NEVER Bare Text/Backticks):**
+   - Every web URL, track, video, dashboard, or suggestion MUST be a clickable Markdown link (`[Clear Label](https://...)`), and every local file/folder MUST be linked via `[filename](file:///...)`—**NEVER** wrap URLs in backticks and never leave suggested options/files unlinked even in short follow-up replies, so the user never has to scroll up, copy-paste, or search manually.
+2. **Open Logged-In Pages Directly in Desktop Chrome + Pre-Copy Inputs:**
+   - Whenever the user needs to view or act on a logged-in Google/YouTube page (Google Sheets, Apps Script, YouTube Studio, Cloud Console, or reference YouTube Shorts), launch it directly in their **desktop Google Chrome** (`Start-Process "chrome.exe" <url>` on Windows / `open -a "Google Chrome" <url>` on macOS) so they never hit an unauthenticated internal browser pane.
+   - Whenever a manual step requires pasting code, commands, or text, pre-copy it to the clipboard (`Set-Clipboard` / `pbcopy`) so it is ready for `Ctrl+A` → `Ctrl+V`.
+3. **Executive Summary First (15-Second Read, No Raw Data Dumps):**
+   - When presenting research, outlier radar, or analytics, lead with a **short, scannable executive summary** directly in chat (Top 3–4 winners + clear takeaway) rather than dumping long raw lists. Put full raw datasets into Google Sheets / CSV and link directly to the tab.
+4. **Check Connected APIs & Tools First Before Asking the User:**
+   - Never ask the user for stats, sheet contents, or file data that can already be checked via connected APIs, plugins (`gsheets`, YouTube Data API), or local files. Inspect first, then report findings.
+5. **Auto-Deliver Curated Picks to Clickable Google Sheets Tabs:**
+   - When scouting or shortlisting outlier candidates, push the curated winners directly to the user's Google Sheet (`Duplication_Blueprints` / `US_Tech_Radar`) with clickable URLs so the user can review and click in one place.
+6. **Show Real Visuals Natively (Blender + Motlab Only for 3D Channels):**
+   - For visual/lookdev/design choices, proactively show **side-by-side visual comparisons** rendered natively in local **Blender + Motlab** rather than text-only descriptions or external `image-generator` APIs.
+
 ## Mandatory 4-Agent Content Intelligence & Direct Sheets Pipeline (All Channels)
 For **every channel** under `~/Documents/CHANNEL/`, topic research, pivot evaluation, storytelling decoding, and background music selection MUST follow this **4-Agent Pipeline** backed by a unified **3-Tab Google Sheets Database**:
 
