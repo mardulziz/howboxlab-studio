@@ -23,6 +23,7 @@ Usage:
 import argparse
 import os
 import sys
+import time
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -130,10 +131,29 @@ def upload_video(youtube, args):
         if not os.path.exists(args.thumb):
             print(f"WARNING: Thumbnail not found: {args.thumb}", file=sys.stderr)
         else:
+            # Wait for YouTube video processing to finish before setting thumbnail,
+            # otherwise YouTube's Shorts transcoder overwrites the custom vertical thumbnail
+            # with an auto-generated frame.
+            print("Waiting for YouTube processing to finish before setting thumbnail...", flush=True)
+            for attempt in range(36):  # up to 3 minutes (36 * 5s)
+                chk = youtube.videos().list(part="processingDetails", id=video_id).execute()
+                items = chk.get("items", [])
+                pd = items[0].get("processingDetails", {}) if items else {}
+                p_status = pd.get("processingStatus", "")
+                t_avail = pd.get("thumbnailsAvailability", "")
+                if p_status == "succeeded" and t_avail == "available":
+                    print(f"  Processing succeeded ({attempt * 5}s). Uploading custom thumbnail...", flush=True)
+                    break
+                if p_status in ("failed", "terminated"):
+                    print(f"  WARNING: Processing status is '{p_status}', attempting thumbnail anyway.", flush=True)
+                    break
+                time.sleep(5)
+
             mime = "image/png" if args.thumb.lower().endswith(".png") else "image/jpeg"
             thumb_media = MediaFileUpload(args.thumb, mimetype=mime)
-            youtube.thumbnails().set(videoId=video_id, media_body=thumb_media).execute()
-            print(f"THUMBNAIL UPLOADED: {os.path.basename(args.thumb)}")
+            res = youtube.thumbnails().set(videoId=video_id, media_body=thumb_media).execute()
+            has_sar = bool(res.get("items") and "shortsAspectRatio" in res["items"][0])
+            print(f"THUMBNAIL UPLOADED: {os.path.basename(args.thumb)} (shortsAspectRatio={has_sar})")
 
 
 def main():
