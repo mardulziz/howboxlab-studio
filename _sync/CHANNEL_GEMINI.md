@@ -84,3 +84,32 @@ Whenever reviewing, scoring, or recommending outlier videos (from Outlier Radar,
    - **Concrete Visualizability:** Confirm that the real underlying mechanism or story can be staged clearly with **tangible, observable visual cause-and-effect** (physical load, fluids, mechanical motion, clear visual contrast) rather than purely invisible/abstract phenomena.
 3. **Channel Pillar & Grid Variety Check:**
    - Cross-check the candidate against the last 2–3 episodes on the channel so the feed avoids repetitive back-to-back sub-themes (e.g., 3 water/plumbing topics in a row) unless intentionally planned as a series.
+
+## Mandatory 4-Agent Content Intelligence & Direct Sheets Pipeline (All Channels)
+For **every channel** under `~/Documents/CHANNEL/`, topic research, pivot evaluation, storytelling decoding, and background music selection MUST follow this **4-Agent Pipeline** backed by a unified **3-Tab Google Sheets Database**:
+
+1. **Agent 1 — `market-scout` (Macro Market & Pivot Radar, Strict `< 30 Days`):**
+   - Scans rising niches across the target market (e.g. `US` / `ID`)—**including niches OUTSIDE the channel's current focus**—so the user can evaluate weekly whether the current channel has strong market pull or warrants a pivot / 2nd channel.
+   - Always cite data dates/windows explicitly and validate macro claims against **`< 30 days`** live platform velocity (`publishedAfter` ≤ 30 days).
+   - Logs weekly verdicts to the **`Market_Radar`** tab.
+
+2. **Agent 2 — `shorts-researcher` (Outlier Finder & Hard-Data Validator, `< 30 Days`):**
+   - Acts as the **hard-data validator** for Scout hypotheses using YouTube Data API v3 (`regionCode` + `publishedAfter` ≤ 30 days) and `yt-dlp`.
+   - Computes real `views`, `channel_median` (last 15 uploads), `outlier_multiplier` (`≥ 3.0×`), and `sub_multiplier` (`≥ 5.0×`). Hypotheses that fail real view/multiplier thresholds are automatically discarded.
+   - Logs validated winners to the **`Outlier_Log`** tab.
+
+3. **Agent 3 — `story-decoder` (Transcript & Visual Craft Decoder):**
+   - Extracts English/local VTT transcripts + `ffmpeg` 3×2 visual contact sheets for the top validated outliers.
+   - Filters out false positives (reposted clips, meme/parody gags) and decodes winning storytelling mechanics: hook language (simple human language vs jargon), pacing (seconds per cut), format (VO narration vs no-VO visual comparison), and comment/share triggers.
+   - Translates winning mechanics into channel-native production blueprints and logs them to the **`Blueprints`** tab.
+
+4. **Agent 4 — `music-scout` (Viral Music & Monetization Safety Scout):**
+   - Identifies trending emotional/viral background music moods & BPMs matching the winning outlier vibe.
+   - **Strict Monetization Safety Audit:**
+     - Commercial viral tracks embedded in API-uploaded MP4s = **Content ID risk / 0% revenue** (FORBIDDEN).
+     - Commercial tracks added via in-app Shorts picker = **50%–66% Shorts pool revenue cut** (warn user explicitly).
+     - **Default Standard (100% Revenue / 0% Cut):** Recommend **YouTube Audio Library (No Attribution Required)** or verified royalty-free tracks with exact mixing dB/EQ targets under VO.
+
+5. **Direct Google Sheets API v4 Standard (NO Manual Apps Script Copy-Paste):**
+   - Connect every channel's research client (`research/sheet_client.py`) directly via **Google Sheets API v4** (`https://www.googleapis.com/auth/spreadsheets`) using the channel's OAuth client credentials.
+   - Automatically create and maintain the 3 standardized tabs with bold frozen headers: **`Market_Radar`**, **`Outlier_Log`**, and **`Blueprints`**.

@@ -1,36 +1,43 @@
 {
   "webapp_url": "https://script.google.com/macros/s/AKfycbzw9IxA1WPoPYC_2Dex4wEA9gyp7iA8fJ8AylK4e1xgLOIKBHcoHAJ6ERSdKXC_XTEUqQ/exec",
-  "market": "Global (English)",
-  "production_target": "Premium 3D IP (Blender 5.0.1 .glb mascot & cutaway kit + motlab composition)",
+  "market": "US Shorts — Technology, Engineering & Physical Mechanisms (English)",
+  "production_target": "Premium 3D IP (Blender 5.0 EEVEE mascot & cutaway kit + motlab composition)",
   "niches": {
-    "Engineering_Explainers": [
-      "howthingswork",
-      "3danimation",
-      "engineering",
-      "explained",
-      "ancientengineering"
-    ],
-    "Technology": [
-      "techfacts",
+    "Everyday_Tech_Infrastructure": [
       "howitworks",
-      "engineeringexplained"
+      "howthingswork",
+      "homeengineering",
+      "electricalengineering",
+      "plumbing",
+      "hvac"
     ],
-    "Psychology": [
-      "psychologyfacts",
-      "humanbehavior",
-      "cognitivebias"
+    "Civil_Heavy_Engineering": [
+      "civilengineering",
+      "construction",
+      "megaprojects",
+      "machinery",
+      "heavyequipment"
     ],
-    "Unique_Facts": [
-      "didyouknowfacts",
-      "sciencefacts",
-      "weirdhistory"
+    "Mechanical_Device_Cutaways": [
+      "mechanicalengineering",
+      "engineeringexplained",
+      "3danimation",
+      "manufacturing",
+      "physics"
+    ],
+    "Emerging_Hardware_Tech": [
+      "robotics",
+      "aerospace",
+      "evtech",
+      "technology",
+      "techfacts"
     ]
   },
   "outlier_rules": {
     "min_views": 50000,
     "min_multiplier": 3.0,
     "min_sub_multiplier": 5.0,
-    "max_age_days": 60,
+    "max_age_days": 30,
     "max_duration_sec": 180,
     "entries_per_hashtag": 12,
     "channel_sample_size": 15,
