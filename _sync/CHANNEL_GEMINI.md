@@ -70,3 +70,17 @@ For **every episode** across **all channels** under `~/Documents/CHANNEL/`:
    - **Safe Zone & Clean Framing:** Respect 4-sided safe margins and zero raw subtitle clutter.
 3. **Preview Before Upload:**
    - Present the dedicated thumbnail image to the user (or replace it on YouTube via `thumbnails().set()` if already uploaded) so the user can approve the thumbnail before publishing.
+
+## Mandatory Outlier Context & False-Positive Gate
+Whenever reviewing, scoring, or recommending outlier videos (from Outlier Radar, Google Sheets, or YouTube links) for a new episode across **all channels** under `~/Documents/CHANNEL/`:
+
+1. **Inspect Actual Video Context First (NEVER Judge by Title or Multiplier Alone):**
+   - Always inspect the candidate's `contact_sheet` and `transcript` before recommending it.
+   - If the contact sheet is missing, unclear, or lacks enough storytelling context for a top candidate, download the video via `yt-dlp` to a temporary scratch folder and inspect the `.mp4` directly via `read_file` before pitching it.
+2. **Mandatory 3-Point Sanity Check & Auto-Reject False Positives:**
+   Before recommending any outlier, explicitly verify:
+   - **True Viral Driver:** Did the video go viral because of *real curiosity about the actual mechanism, fact, or insight* matching the channel's niche—or because of *absurd meme/parody gags, shitpost comedy, emotional music edits, or clickbait*?
+   - **DNA Alignment (Reject Meme/Parody False Positives):** Automatically **REJECT** any outlier whose multiplier was driven by a gag/parody rather than real substance (e.g., a video titled *"How Electrical Outlets Work"* that is actually a hamster-wheel comedy meme validates the joke, NOT a real engineering explainer). Never force-twist a comedy meme outlier into a serious explainer and claim its multiplier still applies.
+   - **Concrete Visualizability:** Confirm that the real underlying mechanism or story can be staged clearly with **tangible, observable visual cause-and-effect** (physical load, fluids, mechanical motion, clear visual contrast) rather than purely invisible/abstract phenomena.
+3. **Channel Pillar & Grid Variety Check:**
+   - Cross-check the candidate against the last 2–3 episodes on the channel so the feed avoids repetitive back-to-back sub-themes (e.g., 3 water/plumbing topics in a row) unless intentionally planned as a series.
